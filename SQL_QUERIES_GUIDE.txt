@@ -1,0 +1,115 @@
+GRAND HAVEN HOTEL — SQL IMPLEMENTATION GUIDE
+
+DATABASE: hotel_reservation_db
+
+1. CREATE DATABASE AND TABLES
+Import schema.sql in phpMyAdmin. It creates the database and these
+six tables: admins, customers, room_types, rooms, reservations, payments.
+
+2. VIEW ALL ROOMS WITH THEIR ROOM TYPE (INNER JOIN)
+SELECT r.room_number, rt.type_name, rt.base_price, rt.capacity
+FROM rooms r
+INNER JOIN room_types rt ON r.type_id = rt.type_id;
+
+Explanation: INNER JOIN combines related rows using the type_id
+foreign key.
+
+3. VIEW RESERVATIONS WITH CUSTOMER AND ROOM DETAILS (MULTI-TABLE JOIN)
+SELECT b.booking_code, c.full_name, r.room_number, rt.type_name,
+       b.check_in, b.check_out, b.total_amount, b.booking_status
+FROM reservations b
+INNER JOIN customers c ON b.customer_id = c.customer_id
+INNER JOIN rooms r ON b.room_id = r.room_id
+INNER JOIN room_types rt ON r.type_id = rt.type_id
+ORDER BY b.created_at DESC;
+
+4. COUNT RESERVATIONS BY STATUS (GROUP BY)
+SELECT booking_status, COUNT(*) AS total_bookings
+FROM reservations
+GROUP BY booking_status;
+
+5. ROOM TYPES WITH AVERAGE PRICE (AGGREGATE)
+SELECT type_name, AVG(base_price) AS average_price,
+       MIN(base_price) AS minimum_price,
+       MAX(base_price) AS maximum_price
+FROM room_types
+GROUP BY type_name;
+
+6. CUSTOMERS WHO HAVE MADE AT LEAST ONE RESERVATION (SUBQUERY)
+SELECT full_name, email
+FROM customers
+WHERE customer_id IN (
+    SELECT customer_id FROM reservations
+);
+
+7. TOTAL PAID REVENUE (SUM)
+SELECT SUM(amount) AS total_paid_revenue
+FROM payments
+WHERE payment_status = 'Paid';
+
+8. CUSTOMERS WITH NO RESERVATIONS (LEFT JOIN)
+SELECT c.customer_id, c.full_name
+FROM customers c
+LEFT JOIN reservations r ON c.customer_id = r.customer_id
+WHERE r.reservation_id IS NULL;
+
+9. FIND AVAILABLE ROOMS FOR A DATE RANGE (NOT EXISTS)
+Replace the two date values with desired dates.
+SELECT r.room_number, rt.type_name, rt.base_price
+FROM rooms r
+JOIN room_types rt ON rt.type_id = r.type_id
+WHERE r.room_status = 'Available'
+AND NOT EXISTS (
+  SELECT 1
+  FROM reservations b
+  WHERE b.room_id = r.room_id
+    AND b.booking_status <> 'Cancelled'
+    AND b.check_in < '2026-12-15'
+    AND b.check_out > '2026-12-10'
+);
+
+10. UPDATE A RESERVATION STATUS
+UPDATE reservations
+SET booking_status = 'Checked-in'
+WHERE booking_code = 'YOUR_BOOKING_CODE';
+
+11. UPDATE A ROOM STATUS
+UPDATE rooms
+SET room_status = 'Maintenance'
+WHERE room_number = '302';
+
+12. DELETE A CUSTOMER (ONLY IF THERE ARE NO RELATED RESERVATIONS)
+DELETE FROM customers
+WHERE customer_id = 999;
+
+Note: Foreign keys use ON DELETE RESTRICT for important records.
+A customer with reservations cannot be deleted until dependent
+records are handled. This protects booking history.
+
+13. VIEW PAYMENT DETAILS
+SELECT p.payment_id, b.booking_code, c.full_name, p.amount,
+       p.payment_method, p.payment_status, p.payment_date
+FROM payments p
+JOIN reservations b ON p.reservation_id = b.reservation_id
+JOIN customers c ON b.customer_id = c.customer_id;
+
+14. USE A TRANSACTION (CLASSROOM EXAMPLE)
+START TRANSACTION;
+UPDATE payments SET payment_status='Paid' WHERE payment_id=1;
+UPDATE reservations SET booking_status='Confirmed' WHERE reservation_id=1;
+COMMIT;
+
+If a step fails before COMMIT, use ROLLBACK instead of COMMIT.
+
+KEY DBMS CONCEPTS IN THIS PROJECT
+- Primary Key: uniquely identifies a row in a table.
+- Foreign Key: links a child table to a parent table.
+- UNIQUE: prevents duplicate values such as email and room number.
+- NOT NULL: requires a value.
+- CHECK: validates values such as amount >= 0.
+- ENUM: limits a column to predefined values.
+- JOIN: combines related data from multiple tables.
+- GROUP BY: groups rows for aggregate calculations.
+- Subquery: a query nested inside another query.
+- Transaction: groups database operations into a unit of work.
+- Prepared statement: separates SQL code from user-supplied values.

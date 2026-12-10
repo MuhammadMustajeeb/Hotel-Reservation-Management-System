@@ -1,0 +1,135 @@
+GRAND HAVEN HOTEL — TEACHER DEMONSTRATION AND VIVA
+
+A. SUGGESTED 5-MINUTE DEMONSTRATION
+
+1. INTRODUCTION
+"Our project is a Hotel Reservation Management System. It uses
+HTML, CSS and JavaScript for the frontend, PHP for server-side
+processing and MySQL for relational data storage."
+
+2. SHOW THE DATABASE
+Open phpMyAdmin -> hotel_reservation_db.
+Show the six tables:
+admins, customers, room_types, rooms, reservations, payments.
+Explain primary keys and foreign keys.
+
+3. SHOW A LIVE BOOKING
+Open the public website.
+Choose check-in and check-out dates.
+Click Check room availability.
+Select a room and enter customer details.
+Submit the reservation.
+Point out the generated booking code.
+
+4. PROVE DATA WAS STORED
+Open phpMyAdmin:
+- customers: customer information
+- reservations: booking details and total amount
+- payments: payment method and status
+Explain that the PHP API inserts related records using prepared SQL statements.
+
+5. SHOW THE ADMIN DASHBOARD
+Login with the demo credentials.
+Show the summary cards, reservations, rooms and payments.
+Change a reservation status.
+Add a room if needed.
+
+6. SHOW A SQL JOIN
+Run the multi-table JOIN query in SQL_QUERIES_GUIDE.txt.
+Explain how foreign keys connect the records.
+
+7. SHOW THE AVAILABILITY RULE
+Make a second availability search for overlapping dates.
+Explain that NOT EXISTS checks whether an active reservation overlaps.
+A room is available if no conflicting reservation exists.
+
+B. COMMON VIVA QUESTIONS AND SIMPLE ANSWERS
+
+Q1. What is DBMS?
+A DBMS is software used to create, store, retrieve and manage data
+in a database.
+
+Q2. What is RDBMS?
+An RDBMS stores data in related tables using rows, columns and keys.
+
+Q3. Why did you use MySQL?
+MySQL is a relational database system that supports SQL, keys,
+constraints, joins and transactions.
+
+Q4. What is a primary key?
+A primary key uniquely identifies each row in a table. For example,
+customer_id in customers.
+
+Q5. What is a foreign key?
+A foreign key creates a relationship with a primary key in another
+table. For example, reservations.customer_id references customers.
+
+Q6. What is the relationship between customers and reservations?
+One customer can make many reservations, so it is one-to-many.
+
+Q7. Why is ROOM_TYPES a separate table?
+It avoids repeating room type descriptions, capacity and base price
+for every room. Each room references one room type.
+
+Q8. What is a JOIN?
+A JOIN retrieves related data from two or more tables using a
+matching column, usually a primary key and foreign key.
+
+Q9. Difference between INNER JOIN and LEFT JOIN?
+INNER JOIN returns matching rows from both tables. LEFT JOIN returns
+all rows from the left table and matching rows from the right table;
+unmatched right-side columns are NULL.
+
+Q10. What is a subquery?
+A query written inside another SQL query. Our guide uses IN with a
+subquery to find customers who have reservations.
+
+Q11. What is normalization?
+Normalization organizes data into related tables to reduce
+unnecessary duplication and update/insert/delete anomalies.
+
+Q12. What is a transaction?
+A transaction groups database operations so they can be committed
+together or rolled back if an error occurs.
+
+Q13. Why use prepared statements?
+They bind values separately from SQL text, helping prevent SQL
+injection and handling values safely.
+
+Q14. How does room availability work?
+The application checks whether any non-cancelled reservation for
+the room overlaps the requested dates. The overlap condition is:
+existing check_in < requested check_out AND
+existing check_out > requested check_in.
+
+Q15. Why is check_out > check_in required?
+A stay must have at least one night. The database CHECK constraint
+and PHP validation both enforce valid dates.
+
+Q16. What is the purpose of the payments table?
+It stores payment amount, method, status and date separately from
+the reservation information.
+
+Q17. What is the difference between DELETE and DROP?
+DELETE removes rows from a table. DROP removes the table structure
+and its data.
+
+Q18. What is the difference between WHERE and HAVING?
+WHERE filters individual rows before grouping. HAVING filters
+groups after GROUP BY.
+
+Q19. What is an aggregate function?
+A function such as COUNT, SUM, AVG, MIN or MAX that calculates a
+single result from multiple rows.
+
+Q20. What does ON DELETE RESTRICT do?
+It prevents deleting a parent row when related child records exist,
+protecting reservation and payment history.
+
+C. IMPORTANT THINGS TO REMEMBER
+- The frontend does not connect directly to MySQL. JavaScript sends
+  requests to PHP; PHP runs SQL using PDO; MySQL stores the data.
+- Do not say that a real payment gateway is integrated. This project
+  records sample payment information only.
+- Explain that the sample rates are in Pakistani Rupees.
+- The admin demo password is admin123. It is for classroom use only.

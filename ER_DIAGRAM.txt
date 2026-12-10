@@ -1,0 +1,99 @@
+GRAND HAVEN HOTEL — ER DIAGRAM AND RELATIONAL SCHEMA
+
+TEXT ER DIAGRAM (Crow's-foot meaning shown in words)
+
+ROOM_TYPES (1) -------- (M) ROOMS
+     One room type can be assigned to many rooms.
+     Each room belongs to one room type.
+
+CUSTOMERS (1) ---------- (M) RESERVATIONS
+     One customer can make many reservations.
+     Each reservation belongs to one customer.
+
+ROOMS (1) -------------- (M) RESERVATIONS
+     One room can have many reservations over different dates.
+     Each reservation is for one room.
+     The application checks that active date ranges do not overlap.
+
+RESERVATIONS (1) ------- (M) PAYMENTS
+     One reservation can have one or more payment records.
+     Each payment belongs to one reservation.
+
+ADMINS
+     Admin login/account table. It is used for dashboard access and
+     is not directly related to customer reservation records.
+
+RELATIONAL SCHEMA
+
+ADMINS(
+  admin_id PK,
+  username UNIQUE,
+  password_hash,
+  full_name,
+  created_at
+)
+
+CUSTOMERS(
+  customer_id PK,
+  full_name,
+  email UNIQUE,
+  phone,
+  address,
+  created_at
+)
+
+ROOM_TYPES(
+  type_id PK,
+  type_name UNIQUE,
+  description,
+  base_price,
+  capacity
+)
+
+ROOMS(
+  room_id PK,
+  room_number UNIQUE,
+  type_id FK -> ROOM_TYPES.type_id,
+  floor_number,
+  room_status
+)
+
+RESERVATIONS(
+  reservation_id PK,
+  booking_code UNIQUE,
+  customer_id FK -> CUSTOMERS.customer_id,
+  room_id FK -> ROOMS.room_id,
+  check_in,
+  check_out,
+  guests,
+  total_amount,
+  booking_status,
+  created_at
+)
+
+PAYMENTS(
+  payment_id PK,
+  reservation_id FK -> RESERVATIONS.reservation_id,
+  amount,
+  payment_method,
+  payment_status,
+  payment_date
+)
+
+CARDINALITIES
+- ROOM_TYPES to ROOMS: 1:M
+- CUSTOMERS to RESERVATIONS: 1:M
+- ROOMS to RESERVATIONS: 1:M
+- RESERVATIONS to PAYMENTS: 1:M
+
+NORMALIZATION (simple viva explanation)
+- Each table stores one main type of information.
+- Room type details are stored in ROOM_TYPES instead of repeating
+  the type name and price for every room.
+- Customer details are stored once in CUSTOMERS and referenced by
+  customer_id in RESERVATIONS.
+- Payment information is stored separately in PAYMENTS.
+- This reduces repeated data and helps avoid update anomalies.
+
+Note: The project is designed around a simple normalized relational
+structure suitable for a medium-level DBMS laboratory project.
